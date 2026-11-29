@@ -1,29 +1,24 @@
-# MGS2 PCVR v0.6.2 — Steam Frame test setting and Two Eye start-up reports
+# MGS2 PCVR v0.6.3 — Two Eye rendering on SteamVR with NVIDIA
 
-A small update to v0.6.1. Nothing changes unless you switch the new setting on. Everything from [v0.6.0](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.0) and [v0.6.1](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.1) is included.
+A small update to v0.6.2. Everything from [v0.6.0](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.0), [v0.6.1](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.1) and [v0.6.2](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.2) is included.
 
-## New
+## Fixed
 
-**`vr_fov_symmetric=1` (off by default)** — for [#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)
+**VR Rendering stuck on WAITING on SteamVR with an NVIDIA graphics card** — found through [#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)
 
-On the Steam Frame with SteamVR, the world can seem to zoom or swim when you turn your head. The Frame shows much more below the centre of each eye than above it (about 60° down and 49° up), and the effect disappears when that is made equal. With this setting the mod renders and submits the same amount above and below the centre.
+Two Eye rendering never started in this combination: the Home panel said WAITING and the headset kept showing AER. When SteamVR starts the session, the NVIDIA driver creates two measurement counters on the game's graphics device. The mod took that for a measurement by the game that its extra draws could disturb, and held Two Eye rendering back for the whole session. Counters created by the driver are now left alone.
 
-- To try it: close the game, add the line `vr_fov_symmetric=1` to `dg_hook.on`, and start again. The log confirms it with a line starting `xr: vr_fov_symmetric=1`.
-- It is a test setting. It has not been tried on a Steam Frame yet, so we do not know whether it cures the effect. If you have a Frame, please tell us in #10.
-- Headsets that already look right (Quest, PS VR2) do not need it.
+- This has been checked at the desk and in the simulator, not yet on SteamVR itself. If VR Rendering still says WAITING for you with MGSHDFix installed, please attach `logs\dg_hook.log` to an issue.
+- Nothing changes on setups where Two Eye rendering already worked.
+
+## Steam Frame
+
+- `vr_fov_symmetric=1` (added in v0.6.2) is confirmed by a Steam Frame user: the zoom while turning the head is gone in Mono and Stereo view. To use it, close the game, add the line `vr_fov_symmetric=1` to `dg_hook.on`, and start again.
+- Distorted stereo in the right eye with AER is still open ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)). With this release Two Eye rendering should start on the Frame, and it does not alternate the eyes the way AER does, so please try it.
 
 ## Better problem reports
 
-**VR Rendering stuck on WAITING.** When Two Eye rendering cannot start, the headset keeps showing AER and the Home panel says WAITING. `logs\dg_hook.log` now says why:
-
-- `second_eye: a frame could not start: <reason>` when the mod refuses to start a second-eye frame.
-- `second_eye: no frame started in this window; draws ended at: …` when a stretch of gameplay passes without one.
-
-Please attach the log if you see WAITING with MGSHDFix installed.
-
-## Housekeeping
-
-Log texts and labels no longer use names of functions and variables from the original game. This changes wording in `dg_hook.log` only.
+The log line `second_eye: no frame started in this window` now also names the safety check that stopped the draws.
 
 ## MGSHDFix required
 
@@ -31,12 +26,12 @@ Log texts and labels no longer use names of functions and variables from the ori
 
 ## Installation and updating
 
-Close the game and back up your existing mod files. Extract **MGS2-PCVR-v0.6.2.zip** into the folder containing `METAL GEAR SOLID2.exe`. Coming from v0.6.0 or v0.6.1, only `dg_hook.asi` changed; your `dg_hook.on` can stay. Keep `dg_hand_calibration.bin` and `dg_favorites.dat`.
+Close the game and back up your existing mod files. Extract **MGS2-PCVR-v0.6.3.zip** into the folder containing `METAL GEAR SOLID2.exe`. Coming from v0.6.0, v0.6.1 or v0.6.2, only `dg_hook.asi` changed; your `dg_hook.on` can stay. Keep `dg_hand_calibration.bin` and `dg_favorites.dat`.
 
 ## Known limitations
 
 - An occasional flickering surface can still appear with Two Eye rendering. Switch to AER if it bothers you.
-- Steam Frame: distorted stereo in the right eye is still open ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)). Mono view is the workaround for now.
+- Steam Frame: distorted stereo in the right eye with AER is still open ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)).
 - Plant / Raiden support is still incomplete. See the README for controls and other gameplay limitations.
 
 ## Source

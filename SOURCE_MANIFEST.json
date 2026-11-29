@@ -229,7 +229,7 @@
   },
   {
     "path": "src/dg_hook/dg_draw_trial.cpp",
-    "sha256": "0661D38F71CA68278B7FC045E69AF0D5479EAB2243F1392522711E8467FDBFC0"
+    "sha256": "F3A2EFA9642EC6098C5ABB77BFFDC35FF0C4A5A77B355688DB12CD0961D0AF48"
   },
   {
     "path": "src/dg_hook/dg_draw_trial.h",

@@ -1,7 +1,7 @@
 {
-  "version": "v0.6.2",
-  "build": "A75D6815",
-  "binary_sha256": "A75D681508A34BA686F4973F034A56B7FDA9EA6D9316BDC0A48FFD6CF7F49A7C",
+  "version": "v0.6.3",
+  "build": "5119C527",
+  "binary_sha256": "5119C5277B14825D25B2130612F00BD0355867B9C0C2136A34E9E970ECECA20D",
   "development_tools": false,
   "defaults": {
     "stereo": "1",

@@ -667,7 +667,7 @@ struct SecondEyeLive{
  unsigned frames=0,published=0,refused=0,eyeMismatch=0,empty=0,verifyChecks=0,otherTarget=0,sideWrites=0,listDiffers=0,guardSkipped=0,projectiveSkips=0;
  unsigned long long draws=0,drawsSinceVerify=0;LONGLONG qpc=0;unsigned statFrames=0;
  /* Support (issue 10): why no second-eye frame starts. Unsynchronised counters, like guardSkipped. */
- unsigned long long idleCat[16]{},beginRefused=0;const char*beginWhy=nullptr;unsigned framesAtStat=0,beginLines=0;
+ unsigned long long idleCat[16]{},beginRefused=0;const char*beginWhy=nullptr,*guardWhy=nullptr;unsigned framesAtStat=0,beginLines=0;
  const char*disable(const char*why){if(!disabled){disabled=true;disableReason=why;if(logger)logger("second_eye: disabled reason=%s after %u frames\r\n",why,frames);}return why;}
  /* Targets follow the game's main pass; rebuilt only when its descriptors change. */
  const char*prepare(ID3D11Device*d,ID3D11DeviceContext*c){
@@ -1134,7 +1134,7 @@ template<class F>int secondEyeDrawBody(ID3D11DeviceContext*c,F next,void*api,UIN
  else if(scopeCreated)reason="query_scope";
  else if(!multi->GetMultithreadProtected())reason="context_not_serialized";
  else if(!ownerThread||ownerThread!=GetCurrentThreadId())reason="not_present_thread";
- if(reason){++e.guardSkipped;*why=reason;next();return CE_GUARD;}
+ if(reason){++e.guardSkipped;e.guardWhy=reason;*why=reason;next();return CE_GUARD;}
  if(e.state!=SecondEyeLive::BUILDING){
   if(const char*bw=e.beginFrame(device.Get(),c,S,T,dg_render_second_camera_eye(),seq)){
    ++e.beginRefused;
@@ -1278,8 +1278,9 @@ void secondEyePresent(){
   if(e.frames==e.framesAtStat&&idleCamera&&secondEyeLive()){
    char line[640];size_t n=0;line[0]=0;
    for(int k=0;k<CE_KINDS&&k<16;k++)if(e.idleCat[k]&&n<560){int w=sprintf_s(line+n,sizeof line-n," %s=%llu",ceNames[k],e.idleCat[k]);if(w>0)n+=(size_t)w;}
-   logger("second_eye: no frame started in this window; draws ended at:%s; frame start refused %llu times since launch (last reason %s)\r\n",
-    n?line:" none seen",e.beginRefused,e.beginWhy?e.beginWhy:"none");}
+   logger("second_eye: no frame started in this window; draws ended at:%s; frame start refused %llu times since launch (last reason %s); last safety check that stopped a draw: %s\r\n",
+    n?line:" none seen",e.beginRefused,e.beginWhy?e.beginWhy:"none",e.guardWhy?e.guardWhy:"none");}
+  e.guardWhy=nullptr;
   memset(e.idleCat,0,sizeof e.idleCat);e.framesAtStat=e.frames;
   e.statFrames=0;}
 }
@@ -1514,6 +1515,12 @@ bool queryBlocksTrial(bool valid,unsigned type,unsigned flags,unsigned contextTy
  return type!=D3D11_QUERY_EVENT && type!=D3D11_QUERY_TIMESTAMP &&
         type!=D3D11_QUERY_TIMESTAMP_DISJOINT;
 }
+
+bool counterBlocksTrial(void*caller){
+ HMODULE m=nullptr;
+ if(!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS|GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,(LPCWSTR)caller,&m)||!m)return true;
+ return m==GetModuleHandleW(nullptr);
+}
 HRESULT STDMETHODCALLTYPE createQuery(ID3D11Device*d,const D3D11_QUERY_DESC*desc,ID3D11Query**q){
  bool own=d==InterlockedCompareExchangePointer(&queryOwner,nullptr,nullptr);
  bool block=queryBlocksTrial(desc!=nullptr,desc?desc->Query:0,desc?desc->MiscFlags:0,0);
@@ -1531,8 +1538,9 @@ HRESULT STDMETHODCALLTYPE createPredicate(ID3D11Device*d,const D3D11_QUERY_DESC*
 }
 HRESULT STDMETHODCALLTYPE createCounter(ID3D11Device*d,const D3D11_COUNTER_DESC*desc,ID3D11Counter**q){
  bool own=d==InterlockedCompareExchangePointer(&queryOwner,nullptr,nullptr);
- QueryObservation observation(own,2,desc!=nullptr,desc?desc->Counter:0,desc?desc->MiscFlags:0,0,true,_ReturnAddress());
- if(own)InterlockedExchange(&scopeCreated,1);
+ bool block=counterBlocksTrial(_ReturnAddress());
+ QueryObservation observation(own,2,desc!=nullptr,desc?desc->Counter:0,desc?desc->MiscFlags:0,0,block,_ReturnAddress());
+ if(own&&block)InterlockedExchange(&scopeCreated,1);
  HRESULT hr=((CounterCreate)hooks[2].next)(d,desc,q);
  observation.finish(hr,SUCCEEDED(hr)&&q?*q:nullptr);return hr;
 }
