@@ -439,6 +439,39 @@ static int left_m9_palm(ULONGLONG base,int stride,const double finger_local[3],d
     len=sqrt(palm[0]*palm[0]+palm[1]*palm[1]+palm[2]*palm[2]);
     return _finite(len) && len>1 && len<150;
 }
+/* Recover the left hand's digit frame in wrist coordinates, so the worn
+   character model supplies handedness and bone axes. */
+static int left_optics_wrist(int item,const DG_BRIDGE_ARM_TARGET *t,
+        ULONGLONG base,int stride,ULONGLONG end,double desired[4])
+{
+    static const int parents[17]={10,38,39,40,38,42,43,38,45,46,38,48,49,50,48,52,53};
+    static const int fingers[]={42,45,49,52};
+    double rows[3][3],world_wrist[4],inverse[4],frame[4],model[4];
+    double knuckle[4][3],finger[3]={0},curl[3],local_finger[3],local_curl[3];
+    const float *wrist=(const float *)(uintptr_t)(base+10*(ULONGLONG)stride);
+    if(g_b.skel_parents_read<55 || end<base+54*(ULONGLONG)stride+64 ||
+       !looks_like_matrix((ULONGLONG)(uintptr_t)wrist) ||
+       !dg_position_frame(&t->left_position,frame) ||
+       !dg_optics_orientation(item,t->optics.grip_q,model))return 0;
+    for(int i=0;i<17;i++)if(g_b.skel_parents[38+i]!=parents[i])return 0;
+    for(int i=0;i<3;i++)for(int j=0;j<3;j++)rows[i][j]=wrist[i*4+j];
+    if(!dg_ik_basis_quat(rows,world_wrist))return 0;
+    dg_ik_quat_conj(world_wrist,inverse);
+    for(int i=0;i<4;i++){
+        const float *joint=(const float *)(uintptr_t)(base+fingers[i]*(ULONGLONG)stride);
+        if(!looks_like_matrix((ULONGLONG)(uintptr_t)joint))return 0;
+        for(int j=0;j<3;j++){
+            knuckle[i][j]=joint[12+j];
+            finger[j]+=(joint[12+j]-wrist[12+j])*.25;
+        }
+    }
+    for(int j=0;j<3;j++)curl[j]=knuckle[3][j]-knuckle[0][j];
+    arm_quat_rotate(inverse,finger,local_finger);
+    arm_quat_rotate(inverse,curl,local_curl);
+    dg_ik_quat_mul(frame,model,model);
+    return dg_optics_hand_orientation(item,local_finger,local_curl,model,desired);
+}
+
 /* Palm witness from the same subjective skeleton the renderer consumes.
    Never substitute the actor's third-person hand or the raw controller. */
 static int left_optics_palm(ULONGLONG arm,const DG_BRIDGE_ARM_TARGET *t,double local[3])
@@ -778,6 +811,7 @@ static void left_arm_now(ULONGLONG arm, const DG_BRIDGE_ARM_TARGET *t,
     } else if (*(volatile ULONGLONG *)(ULONG_PTR)(mc+0x38)&DG_LEFT_MASK) goto refuse;
     reason=7;
     memset(&mi,0,sizeof mi);
+    mi.free_extension=g_b.arm_map_unarmed && left_reach_free_hand(1,&g_left.grip,left_brace_weight(t));
     mi.anchor_shoulder=1; mi.player_reach=t->player_reach_view;
     mi.upper=vdist3(clean[2],clean[3]); mi.fore=vdist3(clean[3],clean[4]);
     if (!arm_world_to_view(root,clean[2],mi.shoulder_view) ||
@@ -1167,7 +1201,16 @@ static void left_arm_now(ULONGLONG arm, const DG_BRIDGE_ARM_TARGET *t,
     reason=10;
     if(!left_owner(&mc,&adj)) goto refuse;
     left_model_publish(base,stride,&frame,t,qa,qb,had_active,io.elbow,io.wrist);
-    left_wrist_now(base,stride,mc,adj,&frame,t,qa,qb,had_active,blend,contact_drive?contact_q:NULL);
+    const double *presentation=contact_drive?contact_q:NULL;
+    double optics_q[4];
+    if(!presentation && t->optics.valid && optics_configured() &&
+       (pw || (resolve_player(&pa,&pw,NULL)==DG_RESOLVE_OK && pa==arm))){
+        int parked=0;
+        int optic=optics_locomotion(pw,&parked);
+        if(optic && parked && left_optics_wrist(optic,t,base,stride,end,optics_q))
+            presentation=optics_q;
+    }
+    left_wrist_now(base,stride,mc,adj,&frame,t,qa,qb,had_active,blend,presentation);
     if(contact_drive && !g_left.wrist_world_valid) {
         m9_probe_site(DG_M9_ROUTE_CONTACT_WRIST,__LINE__,M9P_C_WORLD,0,0,0,0,-1);
         m9_contact_cancel();goto refuse; /* no positional-only attachment */

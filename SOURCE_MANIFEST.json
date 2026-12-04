@@ -53,11 +53,11 @@
   },
   {
     "path": "src/dg_hook/dg_arm_map.c",
-    "sha256": "F3A1ECBBAF71082B49F07BCD870241AD2D8DEB9F75366FBEF0EF3830EF0961EF"
+    "sha256": "01F0EA060CBD84AF8730AEC1BFFCE20C74A3BE6603D6029F6F75E089D872D7A4"
   },
   {
     "path": "src/dg_hook/dg_arm_map.h",
-    "sha256": "F9B3F1410BBD9334A3D76788A70850EE5B09A96138ADA253A28FC2FE5EA07485"
+    "sha256": "E4B42DB2A086FFA400E89F86507FCEF827606BE3CB29BE94E72F9F254824EC87"
   },
   {
     "path": "src/dg_hook/dg_backbuffer_watch.inl",
@@ -93,7 +93,7 @@
   },
   {
     "path": "src/dg_hook/dg_bridge.c",
-    "sha256": "6008EFFCE5BBBC434D713836CDED7BDFFB45A010EA0CA8CAC9F93481CDF7D9B6"
+    "sha256": "0B7DCD4B53D403E6E705EB59011179C6935E733BD7E0C54F0F113EF4C41FE286"
   },
   {
     "path": "src/dg_hook/dg_bridge.h",
@@ -301,7 +301,7 @@
   },
   {
     "path": "src/dg_hook/dg_hand_pose.inl",
-    "sha256": "630F964DCA6F4AEF4D481ABE97A03509DE9003FFA3F1765C843BF3D8FED61993"
+    "sha256": "DD7E64C7883E95B43A447F93C40DAFBCA9C1704B41895E58C1FEC93FB481DA2F"
   },
   {
     "path": "src/dg_hook/dg_hand_profile.h",
@@ -309,7 +309,7 @@
   },
   {
     "path": "src/dg_hook/dg_hand_profile_store.inl",
-    "sha256": "723F5639A2974C4F3856ADC3FF79DC8FD62829BEE7A5D934111D3DCCF4E2A6D2"
+    "sha256": "28DECA8C3D7FC738409893C969BFCDBECF98C245EF3B17B81F7CE3D13ACDE4F3"
   },
   {
     "path": "src/dg_hook/dg_hanging_camera.inl",
@@ -405,7 +405,7 @@
   },
   {
     "path": "src/dg_hook/dg_left_arm.inl",
-    "sha256": "CD2AEE0580E5A24968CBFBCD2F611CE45BC5BEA5614EA81024AFB8C4F864C86B"
+    "sha256": "5C81C81894575506E0558FD3EBA9E454BDEE0904DDDDE725FBBD8581624381A6"
   },
   {
     "path": "src/dg_hook/dg_left_model.inl",
@@ -605,15 +605,19 @@
   },
   {
     "path": "src/dg_hook/dg_optics_attachment.h",
-    "sha256": "D071B3A19855620FF8D3FE2549F7EDD9878CB76C0B752C1BC302CCC26F0CDA9D"
+    "sha256": "FD414BB92CF4E5170D770807C5A142A019720981F993D37264F6FAB8DD530ED3"
+  },
+  {
+    "path": "src/dg_hook/dg_optics_editor.inl",
+    "sha256": "1879BA0425FEF8DDAB8B51B508644A2A6CB7F4F587F2BC4A7C3D8977EDC30C7F"
   },
   {
     "path": "src/dg_hook/dg_optics_gesture.h",
-    "sha256": "31EA1A7BFA3AC214C2A3B5CFFF41F7573FB26463F5A6152C71BC649E0FA9DB07"
+    "sha256": "863625CE1BCBBA4934DABB2C88DFEBD1F9D31853AA3A80E4DC49891BF0B8B0DF"
   },
   {
     "path": "src/dg_hook/dg_optics_model.h",
-    "sha256": "F346B63A7C419797E65F53D8F3124E98A174A002B03A3B2B17023C82B78607AD"
+    "sha256": "E60408DDA0B202D05FC59BD5A757E3F8FDABF0A16450DC63090C61686D3C1E86"
   },
   {
     "path": "src/dg_hook/dg_optics_native_probe.inl",
@@ -621,7 +625,7 @@
   },
   {
     "path": "src/dg_hook/dg_optics_runtime.inl",
-    "sha256": "99FFAE1B1EE978D1D858E74739CE769E9B3469D19595A9D4A98F7CD6841C43E8"
+    "sha256": "D600EC977BC62F0D2557B1797CEF3A623FEAD38CE755741F663EF6794ABE8C9C"
   },
   {
     "path": "src/dg_hook/dg_optics_world.h",
@@ -926,6 +930,10 @@
   {
     "path": "src/dg_hook/dg_scene_clear.inl",
     "sha256": "B435B81DC1D4BEFDE911DEBF18F75F86F8C66B7C8C2088755FD79A054E3A9D9E"
+  },
+  {
+    "path": "src/dg_hook/dg_scope_hold.inl",
+    "sha256": "67AB4398E1BEF4CF6700EE5C74BB040F3D0796CEB92DA6680B6766C6E8513434"
   },
   {
     "path": "src/dg_hook/dg_script_gate.c",

@@ -13,13 +13,17 @@ typedef struct {
     int neutral_grips;
 } DG_OPTICS_GESTURE;
 
+static const DG_PSG_GESTURE_CFG scope_eye_box={.160,.210,48,62};
+static const DG_PSG_GESTURE_CFG camera_eye_box={.180,.230,52,66};
+
 static void dg_optics_reset(DG_OPTICS_GESTURE *state) {
     memset(state, 0, sizeof *state);
 }
 
 static int dg_optics_eye_step(DG_OPTICS_GESTURE *state, uint64_t owner,
         const DG_PSG_GESTURE_CFG *cfg, int valid, const double eyes[2][3],
-        const double head_q[4], const double ocular[3], const double ocular_q[4]) {
+        const double head_q[4], const double ocular[3], const double ocular_q[4],
+        int camera) {
     double distance[2] = {0,0}, forward[3], optical_axis[3];
     double depth = 0, axial = 0, lateral_squared = 0;
     int eye, axis, nearest, result;
@@ -56,7 +60,8 @@ static int dg_optics_eye_step(DG_OPTICS_GESTURE *state, uint64_t owner,
     }
     /* Initial eye-box radii in metres. Reject an instrument beside the eye
        even when its optical axis happens to point parallel to the gaze. */
-    double radius = state->gesture.open ? .055 : .035;
+    double radius = camera ? (state->gesture.open ? .095 : .075) :
+                             (state->gesture.open ? .090 : .070);
     if (depth < 0 || axial < 0 || lateral_squared > radius * radius) {
         dg_optics_reset(state);
         return 0;

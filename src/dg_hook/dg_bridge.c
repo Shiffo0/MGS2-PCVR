@@ -6588,6 +6588,7 @@ static void arm_ik_now(ULONGLONG arm, const DG_BRIDGE_ARM_TARGET *target)
     memset(&map_in, 0, sizeof map_in);
     map_in.anchor_shoulder =
         InterlockedCompareExchange(&g_b.arm_anchor, 0, 0) ? 1 : 0;
+    map_in.free_extension = g_b.arm_map_unarmed;
     map_in.player_reach = target->player_reach_view;
     for (k = 0; k < 3; k++) {
         map_in.controller_view[k] = ctrl_view_c[k];

@@ -57,12 +57,12 @@ static int dg_optics_model_oculars(int item, const DG_OPTICS_MODEL_POSE *model,
 
 static int dg_optics_model_pair_step(DG_OPTICS_GESTURE *gesture, uint64_t owner,
         const DG_PSG_GESTURE_CFG *cfg, const double eye[3], const double head_q[4],
-        const double ocular[3], const double optical_q[4]) {
+        const double ocular[3], const double optical_q[4],int camera) {
     /* Evaluate a specific eye. The model step ranks all successful pairs. */
     double pair[2][3];
     memcpy(pair[0], eye, sizeof pair[0]);
     memcpy(pair[1], eye, sizeof pair[1]);
-    return dg_optics_eye_step(gesture,owner,cfg,1,pair,head_q,ocular,optical_q);
+    return dg_optics_eye_step(gesture,owner,cfg,1,pair,head_q,ocular,optical_q,camera);
 }
 
 static int dg_optics_model_step(DG_OPTICS_MODEL_GESTURE *state, uint64_t owner, int item,
@@ -76,14 +76,14 @@ static int dg_optics_model_step(DG_OPTICS_MODEL_GESTURE *state, uint64_t owner, 
     if (count && state->item == item && state->gesture.owner == owner &&
         state->gesture.gesture.open &&
         dg_optics_model_pair_step(&state->gesture,owner,cfg,eyes[state->eye],head_q,
-                                  points[state->ocular],model->optical_q))
+                                  points[state->ocular],model->optical_q,item!=14))
         return 1;
 
     for (int ocular = 0; ocular < count; ++ocular) {
         for (int eye = 0; eye < 2; ++eye) {
             DG_OPTICS_GESTURE candidate = {0};
             if (dg_optics_model_pair_step(&candidate,owner,cfg,eyes[eye],head_q,
-                                          points[ocular],model->optical_q) &&
+                                          points[ocular],model->optical_q,item!=14) &&
                 (!best.item || candidate.gesture.last_m < best_distance)) {
                 best = (DG_OPTICS_MODEL_GESTURE){candidate,item,ocular,eye};
                 best_distance = candidate.gesture.last_m;

@@ -56,7 +56,9 @@ static int hand_profile_write(const wchar_t *path,const DG_HAND_PROFILE *p) {
     if(!ok)DeleteFileW(temp);
     return ok;
 }
+#include "dg_optics_editor.inl"
 int dg_bridge_hand_profile_worker(void) {
+    optic_edit_poll();
     static int loaded;static wchar_t path[MAX_PATH];
     static DWORD retry_at;static int retry;
     DG_HAND_PROFILE p;unsigned long revision;int result=0;

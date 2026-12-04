@@ -1,24 +1,22 @@
-# MGS2 PCVR v0.6.3 — Two Eye rendering on SteamVR with NVIDIA
+# MGS2 PCVR v0.6.4 — Scope and Camera in the hand, longer reach
 
-A small update to v0.6.2. Everything from [v0.6.0](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.0), [v0.6.1](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.1) and [v0.6.2](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.2) is included.
+An update to v0.6.3. Everything from [v0.6.0](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.0) to [v0.6.3](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.3) is included: Two Eye rendering by default, the Mono view fixes, the `vr_fov_symmetric=1` setting for the Steam Frame, and Two Eye rendering on SteamVR with an NVIDIA graphics card.
 
-## Fixed
+## New
 
-**VR Rendering stuck on WAITING on SteamVR with an NVIDIA graphics card** — found through [#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)
+**Scope and Camera**
 
-Two Eye rendering never started in this combination: the Home panel said WAITING and the headset kept showing AER. When SteamVR starts the session, the NVIDIA driver creates two measurement counters on the game's graphics device. The mod took that for a measurement by the game that its extra draws could disturb, and held Two Eye rendering back for the whole session. Counters created by the driver are now left alone.
+- Raiden's Scope is now held the right way up.
+- Your hand closes around the Scope and the Camera, and keeps that grip while you hold them.
+- The viewfinder opens more easily: the eyepiece may be a little further from your eye and a little more off to the side when you raise it, and it stays open more easily while you look through it.
 
-- This has been checked at the desk and in the simulator, not yet on SteamVR itself. If VR Rendering still says WAITING for you with MGSHDFix installed, please attach `logs\dg_hook.log` to an issue.
-- Nothing changes on setups where Two Eye rendering already worked.
+**Longer reach with free hands**
 
-## Steam Frame
+With no weapon in your hands, your arms follow further when you stretch them out. Before, both hands stopped short of a full stretch.
 
-- `vr_fov_symmetric=1` (added in v0.6.2) is confirmed by a Steam Frame user: the zoom while turning the head is gone in Mono and Stereo view. To use it, close the game, add the line `vr_fov_symmetric=1` to `dg_hook.on`, and start again.
-- Distorted stereo in the right eye with AER is still open ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)). With this release Two Eye rendering should start on the Frame, and it does not alternate the eyes the way AER does, so please try it.
+## New file
 
-## Better problem reports
-
-The log line `second_eye: no frame started in this window` now also names the safety check that stopped the draws.
+The ZIP contains one new file, `mgs2_optics.pose`. It holds the hand positions for the Scope and the Camera and belongs next to `METAL GEAR SOLID2.exe`, like `dg_hook.asi`. Without it the Scope and Camera still work, with a plainer hand position.
 
 ## MGSHDFix required
 
@@ -26,14 +24,15 @@ The log line `second_eye: no frame started in this window` now also names the sa
 
 ## Installation and updating
 
-Close the game and back up your existing mod files. Extract **MGS2-PCVR-v0.6.3.zip** into the folder containing `METAL GEAR SOLID2.exe`. Coming from v0.6.0, v0.6.1 or v0.6.2, only `dg_hook.asi` changed; your `dg_hook.on` can stay. Keep `dg_hand_calibration.bin` and `dg_favorites.dat`.
+Close the game and back up your existing mod files. Extract **MGS2-PCVR-v0.6.4.zip** into the folder containing `METAL GEAR SOLID2.exe`. Coming from v0.6.0 to v0.6.3, `dg_hook.asi` changed and `mgs2_optics.pose` is new; your `dg_hook.on` can stay. Keep `dg_hand_calibration.bin` and `dg_favorites.dat`.
 
 ## Known limitations
 
 - An occasional flickering surface can still appear with Two Eye rendering. Switch to AER if it bothers you.
 - Steam Frame: distorted stereo in the right eye with AER is still open ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)).
+- Your own arm can sometimes block part of the view through the Scope or Camera.
 - Plant / Raiden support is still incomplete. See the README for controls and other gameplay limitations.
 
 ## Source
 
-The `src` folder contains the full source of the mod itself. It contains no Metal Gear Solid 2 source code and no game assets.
+The `src` folder contains the full source of the mod itself.

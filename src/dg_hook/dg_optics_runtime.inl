@@ -1,3 +1,4 @@
+#define DG_OPTICS_LIVE_EDITOR 1
 #include "dg_optics_world.h"
 
 typedef struct {
@@ -117,7 +118,7 @@ static int optics_locomotion(uint64_t player,int *parked)
     if(g_optics_action.ms && now>=g_optics_action.ms && now-g_optics_action.ms<=100 &&
        g_optics_lease.player==player && optics_binding_live(&g_optics_lease,1)){
         *parked=optics_configured() && !g_optics_action.open;
-        owned=1;
+        owned=g_optics_action.item;
     }
     ReleaseSRWLockShared(&g_optics_runtime_lock);
     return owned;
@@ -187,7 +188,6 @@ static DG_OPTICS_LEASE optics_observed_lease(void)
 
 static int optics_arm_frame(const DG_BRIDGE_ARM_TARGET *target,const double palm[3])
 {
-    static const DG_PSG_GESTURE_CFG eye_box={.105,.145,38,55};
     DG_OPTICS_MODEL_POSE pose,tracking_pose;
     DG_OPTICS_LEASE next;
     DG_OPTICS_LEASE *lease=&g_optics_lease;
@@ -203,11 +203,11 @@ static int optics_arm_frame(const DG_BRIDGE_ARM_TARGET *target,const double palm
        g_b.fps.state!=DG_FPS_ACTIVE)goto reset;
     next=optics_observed_lease();
     if(!optics_binding_live(&next,1) ||
-       !dg_optics_palm_pose(next.item,palm,target->optics.grip_q,
+       !dg_optics_draw_pose(next.item,palm,target->optics.grip_q,
             1.0/target->left_position.units,&pose) ||
        /* Avatar reach and animation must not set the real player's eye box.
           The draw pose is separately anchored to the measured EVM palm. */
-       !dg_optics_palm_pose(next.item,target->optics.grip_m,target->optics.grip_q,
+       !dg_optics_tracking_pose(next.item,target->optics.grip_m,target->optics.grip_q,
             1.0/target->left_position.units,&tracking_pose) ||
        !dg_optics_world_matrix(&pose,&target->left_position,matrix))goto reset;
     if(lease->work!=next.work || lease->model!=next.model || lease->view!=next.view ||
@@ -222,7 +222,8 @@ static int optics_arm_frame(const DG_BRIDGE_ARM_TARGET *target,const double palm
         *lease=next;
     }
     was_open=g_optics_action.open;
-    open=dg_optics_model_step(&g_optics_gesture,lease->work,lease->item,1,&eye_box,
+    const DG_PSG_GESTURE_CFG *eye_box=lease->item==14?&scope_eye_box:&camera_eye_box;
+    open=dg_optics_model_step(&g_optics_gesture,lease->work,lease->item,1,eye_box,
         target->optics.eyes,target->optics.head_q,&tracking_pose);
     grip=dg_optics_grip_zoom(&g_optics_gesture.gesture,target->optics.left,target->optics.right);
     __try {

@@ -219,8 +219,17 @@ int dg_arm_map_step(DG_ARM_MAP_STATE *state, const DG_ARM_MAP_IN *in,
     wanted = reach;
     if (reach > (state->upper + state->fore) *
                 DG_ARM_MAP_SOFT_START_FRAC) {
-        wanted = soften_outer_reach(reach, state->upper + state->fore,
-                                    max_reach);
+        if (in->free_extension) {
+            double start = (state->upper + state->fore) * 0.93;
+            if (reach > start) {
+                double width = max_reach - start;
+                double excess = reach - start;
+                wanted = start + width * (excess / hypot(width, excess));
+            }
+        } else {
+            wanted = soften_outer_reach(reach, state->upper + state->fore,
+                                        max_reach);
+        }
         flags |= DG_ARM_MAP_F_SOFT_REACH;
     }
     if (reach >= max_reach) {

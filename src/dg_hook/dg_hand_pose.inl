@@ -106,7 +106,8 @@ static void blade_fingers_release(void)
 /* Curl the two proximal joints of each digit around the across-palm axis.
    Knuckles are proximal to their own correction, so holding does not integrate
    the angle. Wrist position and controller tracking remain independently driven. */
-static int grip_fingers_apply(ULONGLONG arm,ULONGLONG player,double weight,unsigned sides)
+static int grip_fingers_apply(ULONGLONG arm,ULONGLONG player,double weight,unsigned sides,
+        int optic,const DG_BRIDGE_ARM_TARGET *target)
 {
     ULONGLONG objs=*(ULONGLONG *)(uintptr_t)arm,mc=*(ULONGLONG *)(uintptr_t)(arm+8),adj;
     DG_ADJ_FRAME frame=ADJ_FRAME_LEGACY;
@@ -133,21 +134,57 @@ static int grip_fingers_apply(ULONGLONG arm,ULONGLONG player,double weight,unsig
         const float *index=(float *)(uintptr_t)(objs+DG_OBJS_ARRAY+(25+offset)*(ULONGLONG)stride);
         const float *little=(float *)(uintptr_t)(objs+DG_OBJS_ARRAY+(35+offset)*(ULONGLONG)stride);
         double axis[3],len=0;
+        double model_world[4];
         for(int j=0;j<17;j++) {
             int parent=hand_pose_parents[j];
             if(g_b.skel_parents[21+offset+j]!=(side?(parent==6?10:parent+17):parent))return 0;
         }
         for(int k=0;k<3;k++){axis[k]=(index[12+k]-little[12+k])*(side?-1:1);len+=axis[k]*axis[k];}
         len=sqrt(len);if(!(len>1 && len<250))return 0;
+        if(optic){
+            double frame_q[4],axes[3][3],orientation[4];
+            if(!target || !dg_position_frame(&target->left_position,frame_q) ||
+               !dg_optics_orientation(optic,target->optics.grip_q,orientation))return 0;
+            dg_optics_hand_axes(optic,axes);
+            dg_ik_quat_mul(frame_q,orientation,model_world);
+            arm_quat_rotate(model_world,axes[1],axis);
+            len=1;
+        }
         for(int i=0;i<10;i++) {
             int n=side*10+i,j=blade_flex_joints[i]+offset;
             uint64_t bit=1ULL<<j;double world[4],q[4];
-            double half=(i<2?20.0:(i%2?45.0:38.0))*weight*0.00872664626;
+            double angle=i<2?20.0:(i%2?45.0:38.0);
+            if(optic)angle=dg_optics_flex_angle(optic,i)+optic_edit_get(optic).flex[i];
+            double half=angle*weight*0.00872664626;
             const float *slot=(float *)(uintptr_t)(adj+j*16);
             if((*(uint64_t *)(uintptr_t)(mc+0x38)&bit)!=(blade_fingers.mask&bit) ||
                ((blade_fingers.mask&bit) && memcmp(slot,blade_fingers.cached[n],16)))return 0;
             for(int k=0;k<3;k++)world[k]=axis[k]*sin(half)/len;
             world[3]=cos(half);
+            if(optic==14 && i==0){
+                ULONGLONG thumb=objs+DG_OBJS_ARRAY+j*(ULONGLONG)stride;
+                ULONGLONG next=thumb+stride;
+                if(looks_like_matrix(thumb) && looks_like_matrix(next)){
+                    const float *a=(const float *)(uintptr_t)thumb;
+                    const float *b=(const float *)(uintptr_t)next;
+                    double ray[3],uncurled[3],old[4],rotation[4];
+                    for(int k=0;k<3;k++)ray[k]=b[12+k]-a[12+k];
+                    if(blade_fingers.mask&bit){
+                        for(int k=0;k<4;k++)old[k]=slot[k];
+                        if(!adjust_quat_to_world(&frame,old,rotation))return 0;
+                        dg_ik_quat_conj(rotation,rotation);
+                        arm_quat_rotate(rotation,ray,uncurled);
+                    } else memcpy(uncurled,ray,sizeof ray);
+                    if(dg_optics_scope_thumb(uncurled,model_world,world)){
+                        double extra=optic_edit_get(optic).flex[0]*weight*.00872664626;
+                        double bend[4],combined[4];
+                        for(int k=0;k<3;k++)bend[k]=axis[k]*sin(extra)/len;
+                        bend[3]=cos(extra);
+                        dg_ik_quat_mul(bend,world,combined);
+                        memcpy(world,combined,sizeof combined);
+                    }
+                }
+            }
             if(!world_quat_to_adjust(&frame,world,q))return 0;
             for(int k=0;k<4;k++)slots[n][k]=(float)q[k];
             mask|=bit;
@@ -166,11 +203,14 @@ static int grip_fingers_apply(ULONGLONG arm,ULONGLONG player,double weight,unsig
 }
 static int blade_fingers_apply(ULONGLONG arm,ULONGLONG player,double weight)
 {
-    return grip_fingers_apply(arm,player,weight,3);
+    return grip_fingers_apply(arm,player,weight,3,0,NULL);
 }
+static int hand_pose_quat(ULONGLONG,int,int,const DG_ADJ_FRAME *,double *);
+#include "dg_scope_hold.inl"
 static void hand_pose_release(void)
 {
     int j;
+    scope_hold_release();
     blade_fingers_release();
     if(g_hand_pose.active && hand_pose_owner()) for(j=0;j<17;j++) {
         float *slot=(float *)(ULONG_PTR)(g_hand_pose.adj+(21+j)*16);
@@ -211,12 +251,19 @@ static void hand_pose_now(ULONGLONG arm,const DG_BRIDGE_ARM_TARGET *t)
     if(t && t->optics.valid && g_left.active && optics_configured() &&
        resolve_player(&current,&pw,&weapon)==DG_RESOLVE_OK && current==arm){
         int parked=0;
-        if(optics_locomotion(pw,&parked) && parked){
+        int optic=optics_locomotion(pw,&parked);
+        if(optic && parked){
             if(g_hand_pose.active)hand_pose_release();
-            if(!grip_fingers_apply(arm,pw,.72,2))blade_fingers_release();
+            if(optic==14){
+                if(!scope_hold_step(arm,pw,t)){scope_hold_release();blade_fingers_release();}
+                return;
+            }
+            if(scope_hold.arm){scope_hold_release();blade_fingers_release();}
+            if(!grip_fingers_apply(arm,pw,1,2,optic,t))blade_fingers_release();
             return;
         }
     }
+    if(scope_hold.arm){scope_hold_release();blade_fingers_release();}
     if(t && t->aim_weapon_id==13 && t->aim_arm==arm && t->write && t->left_valid &&
        g_b.ik_active && g_left.active && t->brace_weight>0 &&
        resolve_player(&current,&pw,&weapon)==DG_RESOLVE_OK && current==arm && weapon==13) {

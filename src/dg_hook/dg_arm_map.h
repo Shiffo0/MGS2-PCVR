@@ -29,6 +29,7 @@ typedef struct {
     double upper;
     double fore;
     int anchor_shoulder;        /* 0 = offset anchor, 1 = shoulder anchor */
+    int free_extension;         /* free hands use a progressive outer reach */
     int explicit_target;        /* camera-derived root-local target; same reach policy */
     double desired_view[3];
 
