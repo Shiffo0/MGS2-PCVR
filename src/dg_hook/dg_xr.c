@@ -994,6 +994,7 @@ static void setup_controller_input(void) {
     XrPath subactions[2];
     DG_XR_BINDING_SPEC touch[20];
     DG_XR_BINDING_SPEC simple[11];
+    DG_XR_BINDING_SPEC index[20];
     int suggested = 0;
 
     if (!g_input_ready) return;
@@ -1083,6 +1084,30 @@ static void setup_controller_input(void) {
     BIND(simple, 8, g_menu_action, "/user/hand/right/input/menu/click");
     BIND(simple, 9, g_haptic_action, "/user/hand/left/output/haptic");
     BIND(simple, 10, g_haptic_action, "/user/hand/right/output/haptic");
+    /* Valve Index (issue 13): the Touch layout carried over. A = primary, B = secondary on both hands
+       (left B also recenters, as left Y does on Touch). The grip is squeeze/force: squeeze/value already
+       rises when the hand closes around the controller, and the grip is used as a button here. The Index
+       has no menu button for applications: the left trackpad, pressed, takes that place. */
+    BIND(index, 0, g_recenter_action, "/user/hand/left/input/b/click");
+    BIND(index, 1, g_grip_action, "/user/hand/left/input/grip/pose");
+    BIND(index, 2, g_grip_action, "/user/hand/right/input/grip/pose");
+    BIND(index, 3, g_aim_action, "/user/hand/left/input/aim/pose");
+    BIND(index, 4, g_aim_action, "/user/hand/right/input/aim/pose");
+    BIND(index, 5, g_trigger_action, "/user/hand/left/input/trigger/value");
+    BIND(index, 6, g_trigger_action, "/user/hand/right/input/trigger/value");
+    BIND(index, 7, g_squeeze_action, "/user/hand/left/input/squeeze/force");
+    BIND(index, 8, g_squeeze_action, "/user/hand/right/input/squeeze/force");
+    BIND(index, 9, g_thumbstick_action, "/user/hand/left/input/thumbstick");
+    BIND(index, 10, g_thumbstick_action, "/user/hand/right/input/thumbstick");
+    BIND(index, 11, g_thumbstick_click_action, "/user/hand/left/input/thumbstick/click");
+    BIND(index, 12, g_thumbstick_click_action, "/user/hand/right/input/thumbstick/click");
+    BIND(index, 13, g_primary_action, "/user/hand/left/input/a/click");
+    BIND(index, 14, g_primary_action, "/user/hand/right/input/a/click");
+    BIND(index, 15, g_secondary_action, "/user/hand/left/input/b/click");
+    BIND(index, 16, g_secondary_action, "/user/hand/right/input/b/click");
+    BIND(index, 17, g_menu_action, "/user/hand/left/input/trackpad/force");
+    BIND(index, 18, g_haptic_action, "/user/hand/left/output/haptic");
+    BIND(index, 19, g_haptic_action, "/user/hand/right/output/haptic");
 #undef BIND
 
     if (suggest_profile("/interaction_profiles/oculus/touch_controller",
@@ -1095,6 +1120,11 @@ static void setup_controller_input(void) {
         suggested++;
     else
         g_log("  xr: no motion bindings for KHR simple controller\r\n");
+    if (suggest_profile("/interaction_profiles/valve/index_controller",
+                        index, sizeof(index) / sizeof(index[0])))
+        suggested++;
+    else
+        g_log("  xr: no motion bindings for Valve Index\r\n");
     if (!suggested) goto fail;
     g_log("  xr: motion input bound on %d controller profile(s)\r\n", suggested);
     return;

@@ -1,22 +1,28 @@
-# MGS2 PCVR v0.6.4 — Scope and Camera in the hand, longer reach
+# MGS2 PCVR v0.6.5 — Valve Index controllers
 
-An update to v0.6.3. Everything from [v0.6.0](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.0) to [v0.6.3](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.3) is included: Two Eye rendering by default, the Mono view fixes, the `vr_fov_symmetric=1` setting for the Steam Frame, and Two Eye rendering on SteamVR with an NVIDIA graphics card.
+A small update to v0.6.4. Everything from [v0.6.0](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.0) to [v0.6.4](https://github.com/Shiffo0/MGS2-PCVR/releases/tag/v0.6.4) is included.
 
 ## New
 
-**Scope and Camera**
+**Valve Index controllers** — for [#13](https://github.com/Shiffo0/MGS2-PCVR/issues/13)
 
-- Raiden's Scope is now held the right way up.
-- Your hand closes around the Scope and the Camera, and keeps that grip while you hold them.
-- The viewfinder opens more easily: the eyepiece may be a little further from your eye and a little more off to the side when you raise it, and it stays open more easily while you look through it.
+On a Valve Index the game started and the head tracked, but the controllers did nothing: the mod only offered SteamVR a controller layout for Quest Touch controllers. It now offers one for the Index too.
 
-**Longer reach with free hands**
+| Quest (as in the README) | Valve Index |
+|---|---|
+| X / A | A (left / right) |
+| Y / B | B (left / right); hold left B to recenter |
+| Grip | Squeeze the controller firmly |
+| Left menu button | Press the left trackpad |
+| Trigger, thumbstick, thumbstick click | The same |
 
-With no weapon in your hands, your arms follow further when you stretch them out. Before, both hands stopped short of a full stretch.
+- This is a first version. We do not own an Index. A simulated headset accepts the new layout and Quest controllers work as before, but nobody has held an Index with it yet. If you have one, please tell us in #13 what works and what does not, and attach `logs\dg_hook.log`.
+- The grip reacts to squeezing, not to closing your hand around the controller. Many actions in the mod hold the grip (Codec, peeking, zoom, two-handed grip). If the squeeze feels too heavy, tell us.
+- Nothing changes for Quest and PS VR2 controllers.
 
-## New file
+## Steam Frame
 
-The ZIP contains one new file, `mgs2_optics.pose`. It holds the hand positions for the Scope and the Camera and belongs next to `METAL GEAR SOLID2.exe`, like `dg_hook.asi`. Without it the Scope and Camera still work, with a plainer hand position.
+Two Eye rendering on SteamVR with an NVIDIA card (fixed in v0.6.3) is confirmed by a Steam Frame user. The recommended setup on the Frame is Two Eye rendering with `vr_fov_symmetric=1` in `dg_hook.on`. With AER the right eye can show doubled edges on the Frame; there is no fix for that yet.
 
 ## MGSHDFix required
 
@@ -24,12 +30,12 @@ The ZIP contains one new file, `mgs2_optics.pose`. It holds the hand positions f
 
 ## Installation and updating
 
-Close the game and back up your existing mod files. Extract **MGS2-PCVR-v0.6.4.zip** into the folder containing `METAL GEAR SOLID2.exe`. Coming from v0.6.0 to v0.6.3, `dg_hook.asi` changed and `mgs2_optics.pose` is new; your `dg_hook.on` can stay. Keep `dg_hand_calibration.bin` and `dg_favorites.dat`.
+Close the game and back up your existing mod files. Extract **MGS2-PCVR-v0.6.5.zip** into the folder containing `METAL GEAR SOLID2.exe`. Coming from v0.6.4, only `dg_hook.asi` changed; your `dg_hook.on` can stay. Keep `dg_hand_calibration.bin` and `dg_favorites.dat`.
 
 ## Known limitations
 
 - An occasional flickering surface can still appear with Two Eye rendering. Switch to AER if it bothers you.
-- Steam Frame: distorted stereo in the right eye with AER is still open ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)).
+- Steam Frame with AER: the right eye can show doubled edges ([#10](https://github.com/Shiffo0/MGS2-PCVR/issues/10)). Use Two Eye rendering.
 - Your own arm can sometimes block part of the view through the Scope or Camera.
 - Plant / Raiden support is still incomplete. See the README for controls and other gameplay limitations.
 
